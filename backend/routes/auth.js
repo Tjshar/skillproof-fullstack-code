@@ -43,7 +43,7 @@ router.get('/github/callback', async (req, res) => {
     const accessToken = tokenResponse.data.access_token;
 
     if (!accessToken) {
-      return res.redirect('http://localhost:3000/?error=github_auth_failed');
+      return res.redirect(`${process.env.FRONTEND_URL || 'http://localhost:3000'}/?error=github_auth_failed`);
     }
 
     // 2. Fetch user profile from GitHub
@@ -111,13 +111,12 @@ router.get('/github/callback', async (req, res) => {
       { expiresIn: '5h' },
       (err, token) => {
         if (err) throw err;
-        // Redirect back to frontend with the token
-        res.redirect(`http://localhost:3000/auth/success?token=${token}`);
+        res.redirect(`${process.env.FRONTEND_URL || 'http://localhost:3000'}/auth/success?token=${token}`);
       }
     );
   } catch (err) {
     console.error('GitHub Auth Error:', err.response?.data || err.message);
-    res.redirect('http://localhost:3000/?error=github_auth_error');
+    res.redirect(`${process.env.FRONTEND_URL || 'http://localhost:3000'}/?error=github_auth_error`);
   }
 });
 
