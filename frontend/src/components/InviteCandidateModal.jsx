@@ -3,20 +3,34 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import { Plus, X } from 'lucide-react';
 
 export const InviteCandidateModal = ({ isOpen, onClose, student, onInvite }) => {
   const [role, setRole] = useState('');
-  const [questions, setQuestions] = useState('');
+  const [questions, setQuestions] = useState(['']); // Start with one empty question box
   const [loading, setLoading] = useState(false);
+
+  const handleQuestionChange = (index, value) => {
+    const newQuestions = [...questions];
+    newQuestions[index] = value;
+    setQuestions(newQuestions);
+  };
+
+  const addQuestion = () => {
+    setQuestions([...questions, '']);
+  };
+
+  const removeQuestion = (index) => {
+    const newQuestions = questions.filter((_, i) => i !== index);
+    setQuestions(newQuestions);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
-      // Split questions by newline, filter empty lines, and trim whitespace
+      // Filter out any empty question boxes
       const customQuestions = questions
-        .split('\n')
         .map((q) => q.trim())
         .filter((q) => q.length > 0);
 
@@ -24,7 +38,7 @@ export const InviteCandidateModal = ({ isOpen, onClose, student, onInvite }) => 
       onClose();
       // Reset form
       setRole('');
-      setQuestions('');
+      setQuestions(['']);
     } catch (err) {
       console.error(err);
     } finally {
@@ -34,16 +48,16 @@ export const InviteCandidateModal = ({ isOpen, onClose, student, onInvite }) => 
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Invite {student?.name} to Interview</DialogTitle>
           <DialogDescription>
-            Specify the role you are hiring for. Optionally, provide custom questions (one per line).
+            Specify the role you are hiring for. Optionally, provide custom questions.
             If you leave questions blank, our AI will generate them for you.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+        <form onSubmit={handleSubmit} className="space-y-6 mt-4">
           <div className="space-y-2">
             <Label htmlFor="target-role">Target Role <span className="text-red-500">*</span></Label>
             <Input 
@@ -55,15 +69,39 @@ export const InviteCandidateModal = ({ isOpen, onClose, student, onInvite }) => 
             />
           </div>
           
-          <div className="space-y-2">
-            <Label htmlFor="custom-questions">Custom Questions (Optional)</Label>
-            <Textarea 
-              id="custom-questions" 
-              placeholder="Enter one question per line...&#10;1. How does React handle state updates?&#10;2. Explain closures in JS." 
-              className="min-h-[120px]"
-              value={questions}
-              onChange={(e) => setQuestions(e.target.value)}
-            />
+          <div className="space-y-3">
+            <Label>Custom Questions (Optional)</Label>
+            {questions.map((q, index) => (
+              <div key={index} className="flex items-center gap-2">
+                <Input 
+                  placeholder={`Question ${index + 1}...`}
+                  value={q}
+                  onChange={(e) => handleQuestionChange(index, e.target.value)}
+                  className="flex-1"
+                />
+                {questions.length > 1 && (
+                  <Button 
+                    type="button" 
+                    variant="ghost" 
+                    size="icon" 
+                    onClick={() => removeQuestion(index)}
+                    className="text-muted-foreground hover:text-red-500 shrink-0"
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
+                )}
+              </div>
+            ))}
+            
+            <Button 
+              type="button" 
+              variant="outline" 
+              size="sm" 
+              onClick={addQuestion}
+              className="mt-2 text-xs"
+            >
+              <Plus className="w-3 h-3 mr-1" /> Add Question
+            </Button>
           </div>
 
           <Button type="submit" className="w-full" disabled={loading || !role.trim()}>
