@@ -26,16 +26,30 @@ export const AuthProvider = ({ children }) => {
     initAuth();
   }, []);
 
-  const login = async (role = 'STUDENT', username, password) => {
+  const login = async (email, password) => {
     setLoading(true);
     try {
-      const data = await authService.login(role, username, password);
-      // data contains { token, user: { ... } }
+      const data = await authService.login(email, password);
       setUser(data.user);
       localStorage.setItem('user', JSON.stringify(data));
       return data.user;
     } catch (error) {
       console.error("Login failed", error);
+      throw error;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const register = async (role, name, email, password, company) => {
+    setLoading(true);
+    try {
+      const data = await authService.register(role, name, email, password, company);
+      setUser(data.user);
+      localStorage.setItem('user', JSON.stringify(data));
+      return data.user;
+    } catch (error) {
+      console.error("Registration failed", error);
       throw error;
     } finally {
       setLoading(false);
@@ -71,7 +85,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, loginWithToken, logout, loading }}>
+    <AuthContext.Provider value={{ user, login, register, loginWithToken, logout, loading }}>
       {children}
     </AuthContext.Provider>
   );

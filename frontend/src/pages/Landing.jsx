@@ -5,17 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { useAuth } from '@/contexts/AuthContext';
-import { mockStudentData } from '@/data/mockData';
+import { RecruiterAuthModal } from '@/components/RecruiterAuthModal';
 
 export const Landing = () => {
-  const navigate = useNavigate();
-  const { login } = useAuth();
+  const [isRecruiterModalOpen, setIsRecruiterModalOpen] = useState(false);
 
-  const handleRecruiterLogin = async () => {
-    await login('RECRUITER', 'recruiter', 'recruiter123');
-    navigate('/recruiter');
+  const handleRecruiterLogin = () => {
+    setIsRecruiterModalOpen(true);
   };
 
   const features = [
@@ -191,6 +187,12 @@ export const Landing = () => {
           <p>© 2024 SkillProof. Built for Nerds Hack Days Lucknow.</p>
         </div>
       </footer>
+
+      {/* Auth Modal */}
+      <RecruiterAuthModal 
+        isOpen={isRecruiterModalOpen} 
+        onClose={() => setIsRecruiterModalOpen(false)} 
+      />
     </div>
   );
 };

@@ -3,27 +3,25 @@ import axios from 'axios';
 const API_URL = `${process.env.REACT_APP_API_URL || 'http://localhost:5000/api'}/auth`;
 
 export const authService = {
-  login: async (role = 'STUDENT', username, password) => {
-    // For hackathon purposes, we use username as email and password as the ID
-    const email = username ? `${username}@skillproof.test` : 'student@test.com';
-    const pwd = password || '123456';
-    
+  login: async (email, password) => {
     try {
-      // Try logging in
-      const res = await axios.post(`${API_URL}/login`, { email, password: pwd });
+      const res = await axios.post(`${API_URL}/login`, { email, password });
       return res.data;
     } catch (err) {
-      // If login fails (user doesn't exist), register them automatically for seamless UX
-      if (err.response && err.response.status === 400) {
-        const res = await axios.post(`${API_URL}/register`, {
-          role,
-          name: username || 'Test User',
-          email,
-          password: pwd,
-          company: role === 'RECRUITER' ? 'Test Company' : undefined
-        });
-        return res.data;
-      }
+      throw err;
+    }
+  },
+  register: async (role, name, email, password, company) => {
+    try {
+      const res = await axios.post(`${API_URL}/register`, {
+        role,
+        name,
+        email,
+        password,
+        company
+      });
+      return res.data;
+    } catch (err) {
       throw err;
     }
   },
