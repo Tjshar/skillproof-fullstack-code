@@ -20,9 +20,11 @@ export const RecruiterAuthModal = ({ isOpen, onClose }) => {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setErrorMsg('');
     setLoading(true);
     try {
       await login(email, password);
@@ -30,7 +32,9 @@ export const RecruiterAuthModal = ({ isOpen, onClose }) => {
       onClose();
       navigate('/recruiter');
     } catch (err) {
-      toast.error(err.response?.data?.msg || 'Failed to login. Please check credentials.');
+      const msg = err.response?.data?.msg || 'Failed to login. Please check credentials.';
+      setErrorMsg(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -38,6 +42,7 @@ export const RecruiterAuthModal = ({ isOpen, onClose }) => {
 
   const handleRegister = async (e) => {
     e.preventDefault();
+    setErrorMsg('');
     setLoading(true);
     try {
       await register('RECRUITER', name, email, password, company);
@@ -45,7 +50,9 @@ export const RecruiterAuthModal = ({ isOpen, onClose }) => {
       onClose();
       navigate('/recruiter');
     } catch (err) {
-      toast.error(err.response?.data?.msg || 'Failed to register account.');
+      const msg = err.response?.data?.msg || 'Failed to register account.';
+      setErrorMsg(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -60,6 +67,12 @@ export const RecruiterAuthModal = ({ isOpen, onClose }) => {
             Log in or create an account to start discovering verified talent.
           </DialogDescription>
         </DialogHeader>
+
+        {errorMsg && (
+          <div className="bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 p-3 rounded-md text-sm text-center font-medium">
+            {errorMsg}
+          </div>
+        )}
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full mt-4">
           <TabsList className="grid w-full grid-cols-2">
