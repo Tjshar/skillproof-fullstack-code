@@ -22,7 +22,7 @@ export const interviewService = {
       throw err;
     }
   },
-  submitAnswer: async (sessionId, questionId, answer, questionPrompt, targetRole = 'Frontend Developer', inviteId = null) => {
+  submitAnswer: async (sessionId, questionId, answer, questionPrompt, targetRole = 'Frontend Developer', inviteId = null, cheated = false) => {
     try {
       const token = JSON.parse(localStorage.getItem('user'))?.token;
       
@@ -30,7 +30,8 @@ export const interviewService = {
         questionPrompt,
         submittedCode: answer,
         targetRole,
-        durationSeconds: 120
+        durationSeconds: 120,
+        cheated
       };
       
       if (inviteId) {
@@ -44,7 +45,8 @@ export const interviewService = {
       return {
         score: response.data.interview.score,
         feedback: response.data.interview.aiFeedback,
-        passed: response.data.interview.passed
+        passed: response.data.interview.passed,
+        cheated: response.data.interview.flaggedForCheating
       };
     } catch (err) {
       console.error('Error submitting answer:', err);

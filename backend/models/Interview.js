@@ -8,7 +8,8 @@ const interviewSchema = new mongoose.Schema({
   score: { type: Number, required: true, min: 0, max: 100 },
   passed: { type: Boolean, required: true },
   aiFeedback: { type: String, required: true },
-  durationSeconds: { type: Number }
+  durationSeconds: { type: Number },
+  flaggedForCheating: { type: Boolean, default: false }
 }, { timestamps: true });
 
 module.exports = mongoose.model('Interview', interviewSchema);

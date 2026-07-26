@@ -113,6 +113,7 @@ router.get('/invites', [authMiddleware, roleMiddleware('RECRUITER')], async (req
       aiFeedback: invite.aiFeedback,
       targetRole: invite.targetRole,
       customQuestions: invite.customQuestions,
+      flaggedForCheating: invite.flaggedForCheating,
       createdAt: invite.createdAt,
       updatedAt: invite.updatedAt,
       student: invite.studentId ? {

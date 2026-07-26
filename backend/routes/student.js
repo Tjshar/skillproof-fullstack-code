@@ -244,14 +244,20 @@ router.post('/interview/start', [authMiddleware, roleMiddleware('STUDENT')], asy
 // @access  Private (Student only)
 router.post('/interview/submit', [authMiddleware, roleMiddleware('STUDENT')], async (req, res) => {
   try {
-    const { questionPrompt, submittedCode, targetRole, durationSeconds, inviteId } = req.body;
+    const { questionPrompt, submittedCode, targetRole, durationSeconds, inviteId, cheated } = req.body;
 
     if (!questionPrompt || !submittedCode || !targetRole) {
       return res.status(400).json({ msg: 'Missing required fields' });
     }
 
-    // Call Gemini API to evaluate answer
-    const evaluation = await geminiService.evaluateAnswer(questionPrompt, submittedCode, targetRole);
+    let evaluation = { score: 0, passed: false, aiFeedback: '' };
+
+    if (cheated) {
+      evaluation.aiFeedback = 'Interview terminated automatically due to cheating (e.g. leaving the tab, unfocusing the window, or terminating screen share).';
+    } else {
+      // Call Gemini API to evaluate answer
+      evaluation = await geminiService.evaluateAnswer(questionPrompt, submittedCode, targetRole);
+    }
 
     // Save to database
     const newInterview = new Interview({
@@ -262,7 +268,8 @@ router.post('/interview/submit', [authMiddleware, roleMiddleware('STUDENT')], as
       score: evaluation.score,
       passed: evaluation.passed,
       aiFeedback: evaluation.aiFeedback,
-      durationSeconds
+      durationSeconds,
+      flaggedForCheating: cheated || false
     });
 
     const savedInterview = await newInterview.save();
@@ -297,7 +304,8 @@ router.post('/interview/submit', [authMiddleware, roleMiddleware('STUDENT')], as
       await InterviewInvite.findByIdAndUpdate(inviteId, {
         status: 'COMPLETED',
         score: evaluation.score,
-        aiFeedback: evaluation.aiFeedback
+        aiFeedback: evaluation.aiFeedback,
+        flaggedForCheating: cheated || false
       });
     }
 

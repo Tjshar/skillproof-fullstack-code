@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, Users, SlidersHorizontal, Github, Award, Mail, ExternalLink, Calendar, GitCommit, Star, CheckCircle2, Clock, Send } from 'lucide-react';
+import { Search, Users, SlidersHorizontal, Github, Award, Mail, ExternalLink, Calendar, GitCommit, Star, CheckCircle2, Clock, Send, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -340,7 +340,7 @@ export const RecruiterDashboard = () => {
               ) : (
                 <div className="grid gap-4">
                   {sentInvites.map(invite => (
-                    <Card key={invite.id} className={invite.status === 'COMPLETED' ? 'border-primary/50 bg-primary/5' : ''}>
+                    <Card key={invite.id} className={invite.status === 'COMPLETED' ? (invite.flaggedForCheating ? 'border-red-500/50 bg-red-500/5' : 'border-primary/50 bg-primary/5') : ''}>
                       <CardContent className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
                         <div className="flex items-center gap-4">
                           <img src={invite.student?.avatar} alt={invite.student?.name} className="w-12 h-12 rounded-full" />
@@ -352,15 +352,26 @@ export const RecruiterDashboard = () => {
 
                         <div className="flex-1 max-w-sm">
                           {invite.status === 'COMPLETED' ? (
-                            <div className="space-y-2">
-                              <div className="flex items-center justify-between">
-                                <span className="text-sm font-medium flex items-center gap-1 text-primary">
-                                  <CheckCircle2 className="w-4 h-4" /> Completed
-                                </span>
-                                <span className="font-bold text-xl">{invite.score}%</span>
+                            invite.flaggedForCheating ? (
+                              <div className="space-y-2">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-sm font-bold flex items-center gap-1 text-red-500">
+                                    <AlertTriangle className="w-4 h-4" /> CHEATING DETECTED
+                                  </span>
+                                </div>
+                                <p className="text-xs text-red-500/80">Interview automatically terminated due to anti-cheat violations.</p>
                               </div>
-                              <Progress value={invite.score} className="h-2" />
-                            </div>
+                            ) : (
+                              <div className="space-y-2">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-sm font-medium flex items-center gap-1 text-primary">
+                                    <CheckCircle2 className="w-4 h-4" /> Completed
+                                  </span>
+                                  <span className="font-bold text-xl">{invite.score}%</span>
+                                </div>
+                                <Progress value={invite.score} className="h-2" />
+                              </div>
+                            )
                           ) : (
                             <div className="flex items-center gap-2 text-yellow-600 dark:text-yellow-500">
                               <Clock className="w-5 h-5" />
