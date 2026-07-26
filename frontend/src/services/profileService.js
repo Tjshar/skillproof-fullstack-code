@@ -27,7 +27,7 @@ export const profileService = {
   syncGithub: async () => {
     try {
       const token = JSON.parse(localStorage.getItem('user'))?.token;
-      const res = await axios.post('http://localhost:5000/api/student/github/sync', {}, {
+      const res = await axios.post(`${process.env.REACT_APP_API_URL || 'http://localhost:5000/api'}/student/github/sync`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
       return res.data;
@@ -44,7 +44,7 @@ export const profileService = {
     formData.append('resume', file);
 
     try {
-      const res = await axios.post('http://localhost:5000/api/student/resume/upload', formData, {
+      const res = await axios.post(`${process.env.REACT_APP_API_URL || 'http://localhost:5000/api'}/student/resume/upload`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
           Authorization: `Bearer ${token}`
