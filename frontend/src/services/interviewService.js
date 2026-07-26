@@ -4,13 +4,14 @@ import { mockInterviewQuestions } from '../data/mockData';
 const API_URL = `${process.env.REACT_APP_API_URL || 'http://localhost:5000/api'}/student`;
 
 export const interviewService = {
-  startSession: async (roleHint) => {
+  startSession: async (roleHint, inviteId = null) => {
     try {
       const token = JSON.parse(localStorage.getItem('user'))?.token;
       
-      const response = await axios.post(`${API_URL}/interview/start`, {
-        targetRole: roleHint || 'Frontend Developer'
-      }, {
+      const payload = { targetRole: roleHint || 'Frontend Developer' };
+      if (inviteId) payload.inviteId = inviteId;
+
+      const response = await axios.post(`${API_URL}/interview/start`, payload, {
         headers: { Authorization: `Bearer ${token}` }
       });
       

@@ -183,28 +183,51 @@ router.post('/github/sync', [authMiddleware, roleMiddleware('STUDENT')], async (
 });
 
 // @route   POST api/student/interview/start
-// @desc    Start an AI interview and generate dynamic questions
+// @desc    Start an AI interview and generate dynamic questions (or use custom)
 // @access  Private (Student only)
 router.post('/interview/start', [authMiddleware, roleMiddleware('STUDENT')], async (req, res) => {
   try {
-    const { targetRole } = req.body;
+    const { targetRole, inviteId } = req.body;
     const user = await User.findById(req.user.id);
-    
-    // Fetch GitHub context if available
-    let githubReposContext = null;
-    if (user.githubAccessToken) {
-      const githubService = require('../services/githubService');
-      const githubData = await githubService.fetchUserData(user.githubAccessToken);
-      if (githubData) githubReposContext = githubData.rawReposContext;
+
+    let finalRole = targetRole || 'Software Engineer';
+    let questions = [];
+
+    // If starting from an invite, check if there are custom questions
+    if (inviteId) {
+      const InterviewInvite = require('../models/InterviewInvite');
+      const invite = await InterviewInvite.findById(inviteId);
+      if (invite) {
+        finalRole = invite.targetRole;
+        if (invite.customQuestions && invite.customQuestions.length > 0) {
+          // Format custom questions to match the expected structure
+          questions = invite.customQuestions.map(q => ({
+            question: q,
+            keyCriteria: ['Answer addresses the core requirements of the question'],
+            timeLimitSeconds: 180
+          }));
+        }
+      }
     }
+    
+    // If no custom questions were found or set, generate them via AI
+    if (questions.length === 0) {
+      // Fetch GitHub context if available
+      let githubReposContext = null;
+      if (user.githubAccessToken) {
+        const githubService = require('../services/githubService');
+        const githubData = await githubService.fetchUserData(user.githubAccessToken);
+        if (githubData) githubReposContext = githubData.rawReposContext;
+      }
 
-    const userContext = {
-      skills: user.skills.map(s => s.name),
-      experience: user.resume?.parsed?.experience || [],
-      githubReposContext
-    };
+      const userContext = {
+        skills: user.skills.map(s => s.name),
+        experience: user.resume?.parsed?.experience || [],
+        githubReposContext
+      };
 
-    const questions = await geminiService.generateInterviewQuestions(userContext, targetRole || 'Software Engineer');
+      questions = await geminiService.generateInterviewQuestions(userContext, finalRole);
+    }
 
     res.json({
       sessionId: `session_${Date.now()}`, // Simple unique session ID

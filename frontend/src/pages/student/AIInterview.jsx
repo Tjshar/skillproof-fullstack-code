@@ -35,7 +35,7 @@ export const AIInterview = () => {
   }, [currentQuestionIdx, session]);
 
   const startMutation = useMutation({
-    mutationFn: interviewService.startSession,
+    mutationFn: (role) => interviewService.startSession(role, inviteId),
     onSuccess: (data) => {
       setSession(data);
       setStage('active');
@@ -98,18 +98,33 @@ export const AIInterview = () => {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="role-hint">Target Role (Optional)</Label>
-              <Input
-                id="role-hint"
-                placeholder="e.g., React Developer, Backend Engineer"
-                value={roleHint}
-                onChange={(e) => setRoleHint(e.target.value)}
-              />
-              <p className="text-xs text-muted-foreground">
-                This helps us tailor the questions to the specific role you're aiming for.
-              </p>
-            </div>
+            {!inviteId && (
+              <div className="space-y-2">
+                <Label htmlFor="role-hint">Target Role (Optional)</Label>
+                <Input
+                  id="role-hint"
+                  placeholder="e.g., React Developer, Backend Engineer"
+                  value={roleHint}
+                  onChange={(e) => setRoleHint(e.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">
+                  This helps us tailor the questions to the specific role you're aiming for.
+                </p>
+              </div>
+            )}
+            
+            {inviteId && (
+              <div className="p-4 bg-accent/10 border border-accent/20 rounded-lg mb-4">
+                <p className="text-sm font-medium text-accent flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4" />
+                  You've been invited by a recruiter!
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  The role and questions have been pre-selected for you.
+                </p>
+              </div>
+            )}
+
             <Button 
               className="w-full" 
               size="lg" 

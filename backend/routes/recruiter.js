@@ -64,6 +64,11 @@ router.get('/candidates', [authMiddleware, roleMiddleware('RECRUITER')], async (
 router.post('/invite/:studentId', [authMiddleware, roleMiddleware('RECRUITER')], async (req, res) => {
   try {
     const { studentId } = req.params;
+    const { targetRole, customQuestions } = req.body;
+
+    if (!targetRole) {
+      return res.status(400).json({ msg: 'Target role is required for the invite' });
+    }
     
     // Check if an invite already exists
     const existingInvite = await InterviewInvite.findOne({
@@ -78,7 +83,9 @@ router.post('/invite/:studentId', [authMiddleware, roleMiddleware('RECRUITER')],
 
     const invite = new InterviewInvite({
       recruiterId: req.user.id,
-      studentId: studentId
+      studentId: studentId,
+      targetRole: targetRole,
+      customQuestions: Array.isArray(customQuestions) ? customQuestions : []
     });
 
     await invite.save();
@@ -104,6 +111,8 @@ router.get('/invites', [authMiddleware, roleMiddleware('RECRUITER')], async (req
       status: invite.status,
       score: invite.score,
       aiFeedback: invite.aiFeedback,
+      targetRole: invite.targetRole,
+      customQuestions: invite.customQuestions,
       createdAt: invite.createdAt,
       updatedAt: invite.updatedAt,
       student: invite.studentId ? {

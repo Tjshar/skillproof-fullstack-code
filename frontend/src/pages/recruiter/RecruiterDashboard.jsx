@@ -16,6 +16,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { recruiterService } from '@/services/recruiterService';
 import { toast } from 'sonner';
 import { useDebounce } from '@/hooks/useDebounce';
+import { InviteCandidateModal } from '@/components/InviteCandidateModal';
 
 export const RecruiterDashboard = () => {
   const queryClient = useQueryClient();
@@ -40,13 +41,14 @@ export const RecruiterDashboard = () => {
   });
 
   const [invitedCandidates, setInvitedCandidates] = useState(new Set());
+  const [inviteModalCandidate, setInviteModalCandidate] = useState(null);
 
-  const handleInvite = async (candidate) => {
+  const handleInvite = async (studentId, targetRole, customQuestions) => {
     try {
-      await recruiterService.sendInvite(candidate.id);
-      setInvitedCandidates((prev) => new Set(prev).add(candidate.id));
+      await recruiterService.sendInvite(studentId, targetRole, customQuestions);
+      setInvitedCandidates((prev) => new Set(prev).add(studentId));
       queryClient.invalidateQueries(['sentInvites']);
-      toast.success(`Invite sent to ${candidate.name}`);
+      toast.success(`Invite sent successfully`);
     } catch (err) {
       if (err.response?.data?.msg) {
         toast.error(err.response.data.msg);
@@ -305,7 +307,7 @@ export const RecruiterDashboard = () => {
                         <Button 
                           className="w-full"
                           variant={invitedCandidates.has(candidate.id) ? "secondary" : "default"}
-                          onClick={() => handleInvite(candidate)}
+                          onClick={() => setInviteModalCandidate(candidate)}
                           disabled={invitedCandidates.has(candidate.id)}
                         >
                           {invitedCandidates.has(candidate.id) ? "✓ Invite Sent" : "Request Live AI Interview"}
@@ -479,9 +481,9 @@ export const RecruiterDashboard = () => {
                 )}
 
                 <div className="pt-4 flex gap-3">
-                  <Button className="flex-1" onClick={() => handleInvite(selectedCandidate)}>
+                  <Button className="flex-1" onClick={() => setInviteModalCandidate(selectedCandidate)} disabled={invitedCandidates.has(selectedCandidate.id)}>
                     <Mail className="w-4 h-4 mr-2" />
-                    Message
+                    {invitedCandidates.has(selectedCandidate.id) ? "Invite Sent" : "Send Invite"}
                   </Button>
                   <Button variant="outline" className="flex-1">
                     <ExternalLink className="w-4 h-4 mr-2" />
@@ -493,6 +495,13 @@ export const RecruiterDashboard = () => {
           )}
         </SheetContent>
       </Sheet>
+
+      <InviteCandidateModal 
+        isOpen={!!inviteModalCandidate} 
+        onClose={() => setInviteModalCandidate(null)} 
+        student={inviteModalCandidate}
+        onInvite={handleInvite}
+      />
     </div>
   );
 };

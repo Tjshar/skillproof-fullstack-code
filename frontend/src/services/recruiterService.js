@@ -17,10 +17,10 @@ export const recruiterService = {
       return [];
     }
   },
-  sendInvite: async (studentId) => {
+  sendInvite: async (studentId, targetRole, customQuestions = []) => {
     try {
       const token = JSON.parse(localStorage.getItem('user'))?.token;
-      const response = await axios.post(`${API_URL}/invite/${studentId}`, {}, {
+      const response = await axios.post(`${API_URL}/invite/${studentId}`, { targetRole, customQuestions }, {
         headers: { Authorization: `Bearer ${token}` }
       });
       return response.data;
