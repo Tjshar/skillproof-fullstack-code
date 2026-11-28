@@ -48,10 +48,51 @@ router.get('/candidates', [authMiddleware, roleMiddleware('RECRUITER')], async (
         score: user.skills.length > 0 ? user.skills[0].score : 0,
         date: user.updatedAt
       },
+      resume: {
+        uploaded: Boolean(user.resume?.uploaded),
+        filename: user.resume?.filename || null,
+        uploadDate: user.resume?.uploadDate || null
+      },
       location: 'Remote'
     }));
 
     res.json(formattedCandidates);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server Error');
+  }
+});
+
+// @route   GET api/recruiter/candidates/:studentId/resume
+// @desc    Download/view a candidate's uploaded resume
+// @access  Private (Recruiter only)
+router.get('/candidates/:studentId/resume', [authMiddleware, roleMiddleware('RECRUITER')], async (req, res) => {
+  try {
+    const user = await User.findById(req.params.studentId).select('+resume.fileData +resume.rawText');
+    if (!user || user.role !== 'STUDENT') {
+      return res.status(404).json({ msg: 'Candidate not found' });
+    }
+
+    if (!user.resume?.uploaded) {
+      return res.status(404).json({ msg: 'Candidate has not uploaded a resume yet' });
+    }
+
+    const safeFilename = (user.resume.filename || 'resume.pdf').replace(/["\r\n]/g, '');
+
+    if (user.resume.fileData) {
+      res.setHeader('Content-Type', user.resume.mimeType || 'application/pdf');
+      res.setHeader('Content-Disposition', `inline; filename="${safeFilename}"`);
+      return res.send(user.resume.fileData);
+    }
+
+    if (user.resume.rawText) {
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      return res.send(user.resume.rawText);
+    }
+
+    return res.status(404).json({
+      msg: 'Full resume file is not available for this older upload. Ask the candidate to re-upload their resume.'
+    });
   } catch (err) {
     console.error(err.message);
     res.status(500).send('Server Error');

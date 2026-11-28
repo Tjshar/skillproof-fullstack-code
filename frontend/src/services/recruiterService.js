@@ -40,5 +40,13 @@ export const recruiterService = {
       console.error('Error fetching sent invites:', err);
       return [];
     }
+  },
+  getCandidateResume: async (studentId) => {
+    const token = JSON.parse(localStorage.getItem('user'))?.token;
+    const response = await axios.get(`${API_URL}/candidates/${studentId}/resume`, {
+      headers: { Authorization: `Bearer ${token}` },
+      responseType: 'blob'
+    });
+    return response.data;
   }
 };

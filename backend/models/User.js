@@ -32,6 +32,9 @@ const userSchema = new mongoose.Schema({
   resume: {
     uploaded: { type: Boolean, default: false },
     filename: String,
+    mimeType: String,
+    fileData: { type: Buffer, select: false },
+    rawText: { type: String, select: false },
     uploadDate: Date,
     parsed: {
       skills: [String],

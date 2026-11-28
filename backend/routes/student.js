@@ -46,6 +46,9 @@ router.post('/resume/upload', [authMiddleware, roleMiddleware('STUDENT'), upload
     user.resume = {
       uploaded: true,
       filename: req.file.originalname,
+      mimeType: req.file.mimetype || 'application/pdf',
+      fileData: req.file.buffer,
+      rawText: resumeText,
       uploadDate: new Date(),
       parsed: {
         skills: parsedData.skills ? parsedData.skills.map(s => s.name) : [],
@@ -90,7 +93,12 @@ router.post('/resume/upload', [authMiddleware, roleMiddleware('STUDENT'), upload
 
     await user.save();
 
-    res.json(user.resume);
+    res.json({
+      uploaded: user.resume.uploaded,
+      filename: user.resume.filename,
+      uploadDate: user.resume.uploadDate,
+      parsed: user.resume.parsed
+    });
 
   } catch (err) {
     console.error('Error uploading/parsing resume:', err.message);

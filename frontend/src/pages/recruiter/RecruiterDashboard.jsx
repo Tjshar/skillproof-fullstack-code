@@ -42,6 +42,35 @@ export const RecruiterDashboard = () => {
 
   const [invitedCandidates, setInvitedCandidates] = useState(new Set());
   const [inviteModalCandidate, setInviteModalCandidate] = useState(null);
+  const [loadingResume, setLoadingResume] = useState(false);
+
+  const handleViewResume = async (candidate) => {
+    if (!candidate?.resume?.uploaded) {
+      toast.error('This candidate has not uploaded a resume yet.');
+      return;
+    }
+    setLoadingResume(true);
+    try {
+      const blob = await recruiterService.getCandidateResume(candidate.id);
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank', 'noopener,noreferrer');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (err) {
+      if (err.response?.data instanceof Blob) {
+        try {
+          const text = await err.response.data.text();
+          const parsed = JSON.parse(text);
+          toast.error(parsed.msg || 'Failed to load resume');
+          return;
+        } catch {
+          // Fall through to generic error
+        }
+      }
+      toast.error('Failed to load candidate resume');
+    } finally {
+      setLoadingResume(false);
+    }
+  };
 
   const handleInvite = async (studentId, targetRole, customQuestions) => {
     try {
@@ -496,9 +525,15 @@ export const RecruiterDashboard = () => {
                     <Mail className="w-4 h-4 mr-2" />
                     {invitedCandidates.has(selectedCandidate.id) ? "Invite Sent" : "Send Invite"}
                   </Button>
-                  <Button variant="outline" className="flex-1">
+                  <Button
+                    variant="outline"
+                    className="flex-1"
+                    onClick={() => handleViewResume(selectedCandidate)}
+                    disabled={loadingResume || !selectedCandidate.resume?.uploaded}
+                    title={!selectedCandidate.resume?.uploaded ? 'Candidate has not uploaded a resume' : 'Open uploaded resume'}
+                  >
                     <ExternalLink className="w-4 h-4 mr-2" />
-                    Full Resume
+                    {loadingResume ? 'Opening...' : selectedCandidate.resume?.uploaded ? 'Full Resume' : 'No Resume'}
                   </Button>
                 </div>
               </div>
